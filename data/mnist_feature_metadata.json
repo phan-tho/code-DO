@@ -1,0 +1,106 @@
+{
+  "dataset": "Official MNIST IDX files, images flattened and scaled by 1/255",
+  "sha256_inputs": {
+    "train-images-idx3-ubyte": "ba891046e6505d7aadcbbe25680a0738ad16aec93bde7f9b65e87a2fc25776db",
+    "train-labels-idx1-ubyte": "65a50cbbf4e906d70832878ad85ccda5333a97f0f4c3dd2ef09a8a9eef7101c5",
+    "t10k-images-idx3-ubyte": "0fa7898d509279e482958e8ce81c8e77db3f2f8254e26661ceb7762c4d494ce7",
+    "t10k-labels-idx1-ubyte": "ff7bcfd416de33731a308c3f266cc351222c34898ecbeaf847f06e48f7ec33f2"
+  },
+  "sha256_features": "476ff7f45afbdc4b7beaa424f8b097ff504c26fe527f52b23cca37548f0f5734",
+  "architecture": "784-96-ReLU-32-ReLU-10, with biases; features are the last 32 ReLU outputs",
+  "normalization": "Divide each activation by the RMS over pretrain_idx, without centering",
+  "split_sizes": {
+    "pretrain_idx": 35000,
+    "head_pool_idx": 15000,
+    "val_idx": 5000,
+    "cal_idx": 5000
+  },
+  "split_class_counts": {
+    "pretrain_idx": [
+      3455,
+      3933,
+      3476,
+      3576,
+      3408,
+      3162,
+      3452,
+      3655,
+      3413,
+      3470
+    ],
+    "head_pool_idx": [
+      1481,
+      1685,
+      1489,
+      1533,
+      1461,
+      1355,
+      1480,
+      1566,
+      1463,
+      1487
+    ],
+    "val_idx": [
+      494,
+      562,
+      497,
+      511,
+      486,
+      452,
+      493,
+      522,
+      487,
+      496
+    ],
+    "cal_idx": [
+      493,
+      562,
+      496,
+      511,
+      487,
+      452,
+      493,
+      522,
+      488,
+      496
+    ]
+  },
+  "training": {
+    "seed": 271828,
+    "epochs": 16,
+    "batch_size": 256,
+    "optimizer": "Adam",
+    "learning_rate": 0.0015,
+    "weight_decay": 0,
+    "dropout": 0,
+    "cpu_threads": 2,
+    "selection": "Final fixed epoch. No validation or test checkpoint selection."
+  },
+  "accuracy_original_head": {
+    "pretrain": 0.9920571446418762,
+    "official_test": 0.9668
+  },
+  "pretraining_cross_entropy_by_epoch": [
+    0.7042380977630616,
+    0.26856794518402644,
+    0.2063149182013103,
+    0.16881629166943687,
+    0.14059154981204441,
+    0.11951333131108965,
+    0.10389841165542603,
+    0.09005109169312886,
+    0.0785299285020147,
+    0.0697993665439742,
+    0.061797892958777294,
+    0.05481060283780098,
+    0.04748031021143709,
+    0.04203147072962352,
+    0.035019433015159196,
+    0.03002807439182486
+  ],
+  "versions": {
+    "numpy": "1.24.3",
+    "torch": "2.5.1",
+    "scikit_learn": "1.3.0"
+  }
+}

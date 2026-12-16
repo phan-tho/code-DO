@@ -1,0 +1,256 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor}
+\usepackage[letterpaper,top=.76in,bottom=.76in,left=.91in,right=.91in]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Choosing a dropout coupling from finite labels}]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textcolor{teal}{Dropout coupling and clean prediction risk}}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{13pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ran}{\operatorname{range}}\newcommand{\Span}{\operatorname{span}}
+\newcommand{\op}{\mathrm{op}}\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\begin{document}
+\thispagestyle{plain}
+{\LARGE\bfseries Choosing a dropout coupling from finite labels\par}
+\vspace{2pt}{\large Signal geometry, a clean-risk certificate, and limits on identification}
+
+\textbf{Abstract.}
+Two neurons with identical activation statistics may call for opposite dropout choices on different tasks. We characterize this decision for a linear readout of a frozen representation, including arbitrarily correlated nuisance features. Changing one pair moves the fitted readout in a known subspace of dimension at most two. The expected clean-risk difference between two such training procedures depends on at most four projections of the regression signal, and four can be necessary. This distinction leads to a finite-sample procedure that certifies whether a specific coupling improves the population prediction risk of the readout fitted on the \emph{same labels}. The guarantee is simultaneous over a continuum of feasible couplings per pair. We also give a local testing lower bound and a many-pair identification obstruction. The primary result is conditional on a full-rank design with Gaussian training noise. We give separate extensions for an unknown test second moment and for misspecification with labeled validation data.
+
+\section{The statistical experiment}
+Let $x\in\R^p$ denote frozen activations and let $X$ be the $n\times p$ matrix of training activations. Conditional on $X$, assume
+\[
+ G=X\T X/n\succ0,\qquad y=X\beta+\epsilon,\qquad
+ \epsilon\mid X\sim N(0,\sigma^2 I_n),\qquad v=\sigma^2/n>0.
+\]
+A fresh clean test example has second moment $C=\E[xx\T]\succ0$ and conditional mean $x\T\beta$. Allow $C\ne G$ and assume finite test squared loss. For a fitted $b$, clean excess prediction risk is
+\[
+ L(b)=\E[(x\T b-x\T\beta)^2\mid b]=(b-\beta)\T C(b-\beta).
+\]
+Test data are independent of the fitted sample. Risk differences for the observed label have the same value because test noise cancels. The readout can include an unmasked intercept. The arguments use second moments of the activations that actually receive dropout. Centering before masking and absorbing a mean in a fitted intercept can give different penalties.
+
+For a feasible inverted mask $m$ independent of the example with $\E m=\mathbf1$, let $P=G\odot\operatorname{Cov}(m)$, where $\odot$ is the entrywise product. Expanding the squared residual gives the exact fit to the mask-averaged empirical loss,
+\[
+ b_P=(G+P)^{-1}X\T y/n,\qquad
+ \hat b=G^{-1}X\T y/n .
+\]
+This deterministic penalty identity is established in prior work \cite{pal}. We study exact optimization of that loss. Finite-step mask SGD, cross-entropy and learned representations require additional analysis.
+
+Fix a reference dropout law $P_0$ and $K$ coordinate pairs. For pair $j$, let $E_j$ contain the two corresponding coordinate vectors. Every candidate on this pair satisfies $P-P_0=E_j B E_j\T$ with $B$ symmetric. Only realizable masks enter the menu. For an independent reference, the two neurons may change their joint probabilities, including both marginal rates, while the remaining masks retain their original independent laws. At fixed common keep rate $q$, a pair correlation $h$ changes only the two symmetric off-diagonal entries by $G_{ij}(1-q)h/q$ from independence. The entire menu and its reference may depend on features, independently of the fitted label noise.
+
+\newpage
+\section{Which predictive relationships make a coupling beneficial?}
+Use train-whitened coordinates
+\[
+ Z=G^{1/2}\hat b=\theta+\sqrt v\,\xi,\quad
+ \theta=G^{1/2}\beta,\quad \xi\sim N(0,I_p),\quad
+ T=G^{-1/2}CG^{-1/2},\quad
+ A_P=G^{1/2}(G+P)^{-1}G^{1/2}.
+\]
+The fitted coefficients in these coordinates are $A_PZ$. Write $R_P=\E_\epsilon L(b_P)$ for risk averaged over a fresh draw of training noise on this design. It differs from $L(b_P)$ of the observed fit.
+
+\begin{theorem}[Two update directions and four signal directions]\label{th:geometry}
+For one pair, define
+\[
+ U=\ran(A_0G^{-1/2}E_j),\quad W=U+(I-A_0)TU,\qquad A_0=A_{P_0}.
+\]
+These subspaces depend on the design, reference and test geometry, independently of the target and fitted labels. For any two laws $a,b$ from this pair's entire menu (including the reference), $\ran(A_a-A_b)\subseteq U$, $\dim U\le2$. Define
+\begin{align*}
+ H_{ab}&=(I-A_a)T(I-A_a)-(I-A_b)T(I-A_b),\\
+ \tau_{ab}&=\tr\!\left[T(A_a^2-A_b^2)\right].
+\end{align*}
+Then $\ran H_{ab}\subseteq W$, $\dim W\le4$, and the exact benefit criterion is
+\[
+ R_a<R_b\quad\Longleftrightarrow\quad
+ (\Pi_W\theta)\T H_{ab}(\Pi_W\theta)+v\tau_{ab}<0. \tag{1}
+\]
+For tasks with fixed clean signal energy $S=\theta\T T\theta>0$, the extreme risk contrasts are $S\lambda_{\min}+v\tau_{ab}$ and $S\lambda_{\max}+v\tau_{ab}$, where the eigenvalues are those of $T^{-1/2}H_{ab}T^{-1/2}$ in the full space. The two laws each strictly win on some task of that energy if and only if these bounds straddle zero strictly.
+\end{theorem}
+\begin{proof}
+The inverse-difference identity gives $A_P-A_0=-A_0G^{-1/2}E_jBE_j\T G^{-1/2}A_P$, which has image in $U$. All $A_P$ are symmetric. Let $D=A_a-A_b$ and $M_b=I-A_b$. Expanding gives $H_{ab}=-M_bTD-DTM_b+DTD$. The latter two terms have image in $U$, while $M_bTU\subset (I-A_0)TU+U$. Bias and variance of $A_P Z$ give $R_P=\theta\T(I-A_P)T(I-A_P)\theta+v\tr(TA_P^2)$. A symmetric $H_{ab}$ annihilates $W^\perp$, giving (1). The last assertion is the Rayleigh quotient in coordinates $T^{1/2}\theta$.
+\end{proof}
+
+\textbf{Interpretation.} The pair permits two directions of motion, filtered by all the other neurons and their regularization. Whether that motion helps also depends on its alignment with the prediction error already present at the reference fit. The latter can involve two further directions. The eigenvectors in (1) describe task directions that a coupling favors or suppresses. The trace term is the price in training-noise variance. Neither the pair's activation correlation nor its two coefficients alone specify this comparison.
+
+\textbf{An explicit threshold.} For an isolated standardized pair with $G=C$, correlation $0<r<1$, and common keep probability $1/2$, write $u$ for the fraction of $S$ carried in the difference direction. Opposed masks retain exactly one neuron. Shared masks retain or drop both. Their risk difference is
+\[
+ R_{\rm opposed}-R_{\rm shared}
+ =Sr\left(u-\tfrac12+\tfrac r4+\tfrac{rv}{2S}\right).
+\]
+Indeed, the prediction shrinkages in the sum and difference directions are $(1+r)/2,(1-r)/2$ for opposed masks and $1/2,1/2$ for shared masks. Substitution proves the formula. Intermediate correlations may beat both extremes. In general, (1) replaces this scalar threshold.
+
+\newpage
+\section{Why four can be necessary}
+Take four standardized features and use the same training and test second moment,
+\[
+ C=G=\begin{pmatrix}
+ 1&1/2&1/4&0\\1/2&1&0&1/4\\1/4&0&1&0\\0&1/4&0&1
+ \end{pmatrix},\qquad
+ P_0=I,\qquad P_1=I+(e_1e_2\T+e_2e_1\T)/2.
+\]
+$G$ is positive definite by strict diagonal dominance. These are valid 50\% dropout laws. The first masks all four independently. The second shares the masks of neurons 1 and 2 and keeps the others independent. Write $K_i=(G+P_i)^{-1}$. In raw coordinates, the bias contrast matrix is
+\[
+ H_\beta=(K_1G-I)\T G(K_1G-I)-(K_0G-I)\T G(K_0G-I).
+\]
+Exact rational arithmetic gives
+\[
+ \det H_\beta=\frac{414736}{119569522996225},\qquad
+ \tau_{10}=\frac{2529381980544}{119569522996225}.
+\]
+Congruence preserves rank, so $H_{10}$ has rank four. In particular, no fixed linear projection of the signal into three dimensions determines this quadratic risk contrast for all targets.
+
+Set $v=0.01$. The following tasks use the same first two regression coefficients and the same total clean signal energy $\beta\T G\beta=3.5$.
+\begin{center}
+\begin{tabular}{l r l}
+\toprule
+Regression signal $\beta$ & $R_{\rm shared}-R_{\rm independent}$ & Lower risk\\
+\midrule
+$(1,0,1,1)$   & $+0.031950$ & Independent\\
+$(1,0,1,-1)$  & $-0.009075$ & Shared\\
+\bottomrule
+\end{tabular}
+\end{center}
+One can also hold the two marginal feature--label moments fixed. The signals $(1,\tfrac12,-1,-2)$ and $(1,-\tfrac12,1,2)$ both have $(G\beta)_{1:2}=(1,\tfrac12)$ and energy $5.75$. The respective contrasts are $+0.106881$ and $-0.055668$. Conditional on the same $X$, the two marginal label scores $E_j\T X\T y/n$ thus have identical Gaussian distributions. A rule given only these scores, even with the complete design, has error at least $1/2$ on one of these two tasks. This is a limitation of the information supplied to the decision rule. The full label vector can distinguish the tasks.
+
+\textbf{A structural sufficient condition.} Let the fitted-map change $D=A_1-A_0$ have rank two and suppose the projection of $(I-A_0)TU$ onto $U^\perp$ also has rank two. Decompose $W$ into $U$ and its two-dimensional orthogonal complement in $W$. In this basis $H_{10}$ has the form $\left(\begin{smallmatrix}E&F\\ F\T&0\end{smallmatrix}\right)$ with $F$ invertible: its lower-left block is $-\Pi_{U^\perp}(I-A_0)TD$ restricted to $U$. A block change of basis eliminates $E$, giving two positive and two negative eigenvalues. Thus at sufficiently high fixed signal energy each law wins for some predictive directions. Rank four persists under small perturbations of the witness. To see why four linear measurements are necessary, a representation of the contrast through $L\theta$ implies invariance under every displacement $z\in\ker L$. Expanding the quadratic for all $\theta$ forces $Hz=0$, so $\rank L\ge\rank H$.
+
+\textbf{When two directions suffice.} Suppose all other neurons $N$ are unmasked unpenalized nuisance regressors. Write $X=[F,N]$, $B=(N\T N)^{-1}N\T F$, $F_r=F-NB$, $G_r=F_r\T F_r/n$, and $C_r=\E[(f-B\T z)(f-B\T z)\T]$ for a fresh pair $f$ and nuisance vector $z$. Profiling the nuisance coefficients gives the pair estimator $(G_r+P_{\rm pair})^{-1}F_r\T y/n$. Its penalty still uses the \emph{raw} pair Gram $F\T F/n$. For a true pair coefficient $\alpha$, the clean prediction error decomposes into $(f-B\T z)\T(\hat\alpha-\alpha)$ and $z\T(N\T N)^{-1}N\T\epsilon$. The second term has zero mean and its training noise is independent of $F_r\T\epsilon$, since $N\T F_r=0$. Its expected squared contribution is common to all laws. Hence the expected contrast uses only $\alpha$, the residualized pair geometry and the raw mask penalty. This explains why penalizing the remaining features can change the answer.
+
+\newpage
+\section{Certifying risk of the readout fitted on the same labels}
+We now compare $L(b_a)$ and $L(b_0)$ for the actually observed noisy training sample. For a pair $j$ define the raw update plane $V_j=\ran((G+P_0)^{-1}E_j)$ and $\ell_j=\dim(G^{-1/2}CV_j)\le2$. Write $d_a=b_a-b_0$. Assume $C$ is known for now. Compute the observable score and width
+\begin{align*}
+ J_a&=d_a\T C(b_a+b_0-2\hat b),\notag\\
+ w_a&=2c_j s\,\norm{G^{-1/2}Cd_a}/\sqrt n .
+\end{align*}
+For known variance take $s=\sigma$ and $c_j$ the $(1-\delta/K)$ quantile of $\chi_{\ell_j}$. For unknown variance and $n>p$, take $s^2=\norm{y-X\hat b}^2/(n-p)$ and $c_j=\sqrt{\ell_j F^{-1}_{\ell_j,n-p}(1-\delta/K)}$. Set $w_0=J_0=0$.
+
+\begin{theorem}[Simultaneous clean-risk certificate]\label{th:pac}
+With probability at least $1-\delta$ over training labels conditional on $X$,
+\[
+  J_a-w_a\ \le\ L(b_a)-L(b_0)\ \le\ J_a+w_a
+  \qquad\text{for every pair and every law in its menu}. \tag{2}
+\]
+The selected law may depend on all training labels. Choose $\hat a$ minimizing $J_a+w_a$ including the reference. On the same event,
+\[
+ L(b_{\hat a})-L(b_0)
+ \ \le\ \min\left\{0,\ \inf_a[L(b_a)-L(b_0)+2w_a]\right\}. \tag{3}
+\]
+Here the minimizer exists on a compact feasible menu with keep probabilities bounded away from zero. A finite grid satisfies (3) for its searched candidates. For any alternative reporting rule, $J_a+w_a<0$ still certifies improvement.
+\end{theorem}
+\begin{proof}
+The identity $L(b_a)-L(b_0)-J_a=2d_a\T C(\hat b-\beta)$ is exact. Since $d_a\in V_j$, the right-hand side in absolute value is bounded by $2\sqrt v\,\norm{G^{-1/2}Cd_a}\,\norm{\Pi_{G^{-1/2}CV_j}\xi}$. Each projection of the standard Gaussian $\xi$ has a $\chi_{\ell_j}$ norm. The residual variance is independent of $\xi$, with $(n-p)s^2/\sigma^2\sim\chi^2_{n-p}$. Studentization gives the stated $F$ quantile. A union bound over pairs suffices for every real-valued coupling in each plane. For (3), the selected upper endpoint is at most the reference value zero and at most the upper endpoint for each comparator. Apply (2) a second time. Random full-rank designs obey the same conclusion after averaging the conditional coverage over $X$.
+\end{proof}
+
+\textbf{What costs labels.} With known variance and two update directions, $c_j=\sqrt{2\log(K/\delta)}$. The price of a decision scales with how far that intervention moves clean predictions, measured by $\norm{G^{-1/2}Cd_a}$. Small training eigenvalues in relevant directions can make it large. The simultaneous event covers a continuum with no grid-size penalty. It covers one pair changed from the reference. Changing many pairs at once generally enlarges the update subspace. A reference rate selected from $J$ predefined settings using the same labels is allowed by covering all $JK$ subspaces. A globally retuned rate can move the readout in $p$ directions. Equation (3) compares with that chosen reference only when this selection has been covered.
+
+\textbf{Accounting for similar pairs.} Instead of Bonferroni quantiles, all $c_j$ can use the $(1-\delta)$ quantile of $\max_j\norm{\Pi_{G^{-1/2}CV_j}g}/\sqrt{Q/(n-p)}$, where $g\sim N(0,I_p)$ and $Q\sim\chi^2_{n-p}$ are independent. For known variance omit the denominator. The same proof applies. This exact joint quantile for the projection event reflects overlap among the pair subspaces. The risk intervals themselves can still be conservative. Our experiments use the simpler Bonferroni choice.
+
+\textbf{A limitation of centering this certificate at least squares.} When $b_0=\hat b$, $J_a=\norm{d_a}_C^2\ge0$. This procedure cannot certify improvements over OLS in that case. Safety can be purchased by always keeping the reference; the content of (2)--(3) lies in an actual negative upper endpoint and the power against alternatives whose gain exceeds their local width.
+
+\newpage
+\section{Identifying which training procedure has lower expected risk}
+Suppose the question is which fixed mask law to use for a future refit with the same design, teacher and noise variance. The right contrast is $\Delta_{ab}=R_a-R_b$. It can have a different sign from the contrast between today's two fitted models. The four-dimensional signal space from Theorem~\ref{th:geometry} determines the difficulty of this decision.
+
+\begin{theorem}[A local confidence bound and a testing obstruction]\label{th:identify}
+Assume $\sigma$ known. For each of the $K$ pair menus let $k_j=\dim W_j\le4$ and $\rho_j=\sqrt v\,\chi_{k_j,1-\delta/K}$. With joint probability at least $1-\delta$, every comparison within each such menu satisfies
+\begin{align}
+ \widehat\Delta_{ab}&=Z\T H_{ab}Z+v\tau_{ab},\notag\\
+ |\Delta_{ab}-\widehat\Delta_{ab}|
+ &\le 2\rho_j\norm{H_{ab} Z}+\rho_j^2\norm{H_{ab}}_{\op}. \tag{4}
+\end{align}
+One can report the sign when the interval excludes zero. Equivalently, minimize and maximize $t\T H_{ab}t+v\tau_{ab}$ over $\norm{t-\Pi_{W_j}Z}\le\rho_j$ in $W_j$ to form a tighter interval.
+
+For a fixed comparison, write $H=H_{ab}$. At any boundary $\theta_c$ with $\Delta_{ab}(\theta_c)=0$ and $g=\norm{H\theta_c}>0$, let $e=H\theta_c/g$ and $\theta_\pm=\theta_c\pm t e$. For $t>0$ with $t\norm H_{\op}<2g$, the two rankings are opposite. The smallest possible equal-prior sign error over these two tasks is $\Phi(-t/\sqrt v)$. Every selector of these two laws has average expected \emph{fresh-refit} regret at least
+\[
+ \Phi(-t/\sqrt v)\,[\,2tg-t^2\norm H_{\op}\,].
+\]
+\end{theorem}
+\begin{proof}
+Intersect the $K$ events $\norm{\Pi_{W_j}(Z-\theta)}\le\rho_j$. For $H$ supported on $W_j$, expanding $\theta\T H\theta$ around $Z$ gives (4). Expansion around $\theta$ also bounds $|\widehat\Delta-\Delta|$ on the same event by $2\rho_j\norm{H\theta}+\rho_j^2\norm H_{\op}$. This latter expression gives a sufficient population margin for the plug-in sign to be correct.
+At the two alternatives, $\Delta_\pm=\pm2tg+t^2e\T He$. The sufficient statistic has law $N(\theta_\pm,vI)$ and the regression residual has identical independent law. Thresholding the projection on $e$ at $e\T\theta_c$ gives the equal-prior optimal test and the stated error. Multiply this by the smaller cost of choosing the wrong law.
+\end{proof}
+Thus near regular boundaries the leading single-comparison uncertainty has scale $\sqrt v\,\norm{H\theta_c}$ at fixed confidence. This lower result concerns ranking fixed laws; it does not assert optimal constants or optimal power for the realized-risk rule (2).
+
+\textbf{Unknown variance.} Allocate half the error budget to all projected studentized balls and half to a two-sided residual $\chi^2_{n-p}$ interval for $v$. Specifically use radius $(s/\sqrt n)\sqrt{k_jF^{-1}_{k_j,n-p}(1-\delta/(2K))}$ and interval $[(n-p)s^2/(n\chi^2_{n-p,1-\delta/4}),\,(n-p)s^2/(n\chi^2_{n-p,\delta/4})]$. Range $t\T Ht+v'\tau$ jointly over the ball and interval. This gives an observable sign certificate with the same overall coverage. In all uses, a zero-dimensional projected ball is a single point.
+
+\textbf{Multiplicity can cost labels.} Construct $K\ge2$ mutually orthogonal two-neuron blocks with the same positive within-block correlation, with $n\ge2K$. Start from independent 50\% masks. Allow sharing in exactly one block. At $r=0.8$ and $v/S=0.2$, the shared-minus-independent contrast is affine decreasing in $u=\sin^2\theta$ and vanishes at $u_c\simeq0.2368$ (substitute the shrinkages $1/2$ and $(1\pm r)/(2\pm r)$). Write $\theta_c=\arcsin\sqrt{u_c}$. More generally use any parameters giving an interior tie. Give every block signal energy $S$ and angle $\theta_c-d$, except one unknown block $j$ at $\theta_c+d$, with both angles in $(0,\pi/2)$. Only sharing in block $j$ improves expected risk. The whitened mean vector in each block is $\sqrt S(\cos\theta,\sin\theta)$. The KL divergence from task $j$ to the all-low-angle reference is $2S\sin^2(d)/v$. Fano's inequality therefore bounds the average probability of identifying the beneficial block by $(2nS\sin^2(d)/\sigma^2+\log2)/\log K$, capped at one. Indeed, the mutual information is at most the average KL to any common reference. Logarithmic search cost can be necessary for this fixed-law identification problem. This construction has total signal energy $KS$.
+
+\newpage
+\section{How the clean population enters the guarantee}
+\subsection*{Unknown test second moment, independent unlabeled features}
+Suppose the linear model holds but $C$ must be estimated. Take the uncentered second moment $\widetilde C$ of $m$ independent, unlabeled test-distribution features. Assume access to an event of probability $1-\eta$ on which
+\[
+ \norm{G^{-1/2}(\widetilde C-C)G^{-1/2}}_{\op}\le\varepsilon.
+\]
+For instance, conditional on $X$, if $\norm{G^{-1/2}x}\le L_x$ almost surely, matrix Bernstein \cite{tropp} permits
+\[ \varepsilon=L_x^2\left[\sqrt{2\log(2p/\eta)/m}+2\log(2p/\eta)/(3m)\right]. \]
+Here each centered outer-product summand has operator norm at most $L_x^2$ and second-moment norm at most $L_x^4$. Write $\norm{x}_G^2=x\T Gx$ and $\widetilde J_a=d_a\T \widetilde C(b_a+b_0-2\hat b)$. On an event of probability at least $1-\delta-\eta$ use
+\begin{align*}
+ \widetilde w_a={}&\varepsilon\norm{d_a}_G\norm{b_a+b_0-2\hat b}_G\\
+ &+2c_js/\sqrt n\,
+ \big(\norm{G^{-1/2}\widetilde C d_a}+\varepsilon\norm{d_a}_G\big)
+\end{align*}
+in (2)--(3) with $\widetilde J_a$. Use dimension two for $c_j$ if the actual rank is unknown. To verify, subtract $\widetilde J_a$ from the clean contrast. The covariance approximation acts on the observable bilinear form $d_a\T(C-\widetilde C)(b_a+b_0-2\hat b)$. The remaining term $2d_a\T C(\hat b-\beta)$ is covered by the original projected-noise event. Its norm factor changes by at most $\varepsilon\norm{d_a}_G$. The number of unlabeled features needed for a useful bound depends on their geometry. The label-width dimension and the difficulty of estimating a population second moment are different quantities.
+
+\subsection*{An iid PAC alternative under model misspecification}
+The following route dispenses with Gaussian errors, a linear conditional mean and known population geometry. It uses \emph{independent labeled validation examples}. Condition on arbitrary training data and a frozen fitted baseline $b_0$. Suppose all candidate differences from it lie in $K$ fixed (conditional on training) subspaces $V_j$, as in the dropout readout. Write $Q_j$ for an orthonormal basis, $d=Q_jt$, $z=Q_j\T x$, $e=y-x\T b_0$, $M_j=\E[zz\T]$, $g_j=\E[ze]$. For ordinary clean squared risk $\mathcal R$ the improvement condition is exactly
+\[
+ \mathcal R(b_0+Q_jt)-\mathcal R(b_0)=t\T M_jt-2t\T g_j<0. \tag{5}
+\]
+Thus only the covariance of the candidate prediction movements and their correlation with the baseline's residual matter. This applies to a nonlinear true response if risks exist.
+
+Suppose known bounds $B_{M,j}^2\ge\E\norm{zz\T-M_j}_F^2$ and $B_{g,j}^2\ge\E\norm{ze-g_j}^2$ hold. Divide the validation data into an odd number $b\ge8\log(2K/\delta)$ of independent blocks of size $s_0=\lfloor m/b\rfloor\ge1$. For each moment separately, compute block means and select the block mean with smallest median distance to the other block means \emph{including itself}. Use Frobenius distance for matrices. The plug-in contrast $\widetilde D(t)$ then satisfies simultaneously for all $j,t$, with probability $1-\delta$,
+\[
+ \big|(\mathcal R(b_0+Q_jt)-\mathcal R(b_0))-\widetilde D(t)\big|
+ \le \frac{6}{\sqrt{s_0}}\big(B_{M,j}\norm t^2+2B_{g,j}\norm t\big).
+\]
+Each block mean is within $2B/\sqrt{s_0}$ of its expectation with probability at least $3/4$ by the second moment bound. Hoeffding's inequality and a union bound guarantee strict good majorities for all $2K$ moments. A good point has median distance at most $4B/\sqrt{s_0}$, so the selected point has a ball of this radius meeting the good majority and is within $6B/\sqrt{s_0}$ of the expectation. Insert the bounds in (5). Minimizing the upper endpoint again gives (3). This is a distribution-free validation construction under the stated moment bounds, with a genuine label cost for validation.
+
+\newpage
+\section{Finite-sample check and strength of the comparator}
+The experiment uses 12 correlated features, known unequal training and test second moments, noise variance 2, six overlapping candidate pairs and 2,500 Gaussian label draws per setting. The full-rank regression sufficient statistics, including residual variance, are sampled exactly. Four tasks are evaluated at each of $n=32,128,512$. In each non-null task the first pair carries a controlled sum/difference signal and ten nuisance neurons have fixed nonzero coefficients. The endpoint-tie task equalizes the expected risks of the two extreme first-pair masks. Other laws can still differ. Forty nonzero correlations per pair are searched. Evaluation integrates clean excess squared risk against the known shifted $C$.
+
+\begin{center}
+\begin{tabular}{r l r r r r}
+\toprule
+Labels & First-pair task & Reference risk & Selected risk & Changed & Harmed\\
+\midrule
+32  & Difference & 0.86462 & 0.80080 & 29.36\% & 0.04\%\\
+32  & Endpoint tie & 0.46781 & 0.46782 & 0.28\% & 0.08\%\\
+32  & No signal & 0.19242 & 0.19244 & 0.08\% & 0.08\%\\
+128 & Sum & 0.23917 & 0.23706 & 17.44\% & 0.00\%\\
+128 & Difference & 0.71718 & 0.33690 & 100.00\% & 0.00\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table uses independent dropout at keep probability $1/2$ as reference. Across all twelve settings, empirical simultaneous coverage on the evaluated grid was 97.96--98.76\% at nominal 95\%. Harmful changes occurred in 0--0.12\% of all trials per setting. Draws are paired across tasks at each $n$. At the 32-label null, both switches out of 2,500 trials worsened risk. Coverage over all training samples does not give 95\% reliability conditional on switching. At the 32-label endpoint tie, minimizing the uncorrected score harmed 60.4\% of fits.
+
+\textbf{Tuned reference.} We then used the same labels to choose an independent keep rate from seven settings by Stein's unbiased risk estimate. We allowed both signs of dependence over the feasible Bernoulli interval at that rate, with the six pairs and six nondegenerate reference geometries covered simultaneously. At keep rate one no coupling change is possible. The certificate retained the selected independent law in \emph{every trial of every setting}. At 128 labels on the difference task, that tuned reference achieved 0.21817 and OLS achieved 0.21754. The positive result at fixed rate establishes power against that reference. The stronger comparison exposes a lack of demonstrated practical power after rate tuning; abstention alone cannot establish that the alternative laws have identical risk. At 32 labels on the difference task, the uncertified plug-in rule improved mean risk by 0.13951 relative to the tuned baseline, but harmed 23.36\% of fits.
+
+\textbf{Checks.} Exact rational enumeration of the four-neuron witness verifies its penalties, determinant, matched task summaries and signs. A separate check assembles masked normal equations on actual noisy labels. In the 12-feature experiment the first pair's displacement span has numerical rank two and its expected-risk bias contrast has rank four. Source, per-setting summaries and seeds accompany the manuscript.
+
+\newpage
+\section{Interpretation and research boundary}
+The candidate contribution is the sharp two-versus-four dimensional structure imposed by one realizable pair intervention, its clean-risk consequence for same-label selection, and an identification limit expressed in the affected signal directions. Arbitrary mask covariance penalties \cite{pal}, simultaneous contrasts \cite{scheffe}, post-selection coverage \cite{berk}, and confidence-set decision rules \cite{andrews} have precedents. Sharp oracle bounds also exist for convex aggregation of affine estimators \cite{bellec}. Here the output is an actual candidate mask with a signed comparison to a reference. These results concern selection of one pair at a time in frozen-feature regression.
+
+\textbf{What is open.} When $G$ is singular, moving $\beta$ by $z\in\ker G$ leaves the training-label law unchanged and changes a realized contrast by $-2d\T Cz$ for fixed fitted predictors. Identification then requires control of unseen directions. In end-to-end training, mask-induced updates may leave the two-dimensional span. A useful next theorem would bound this departure in clean prediction norm and charge it to the certificate. Jointly changing many pairs also introduces interactions. Power relative to competitive tuned baselines on genuine prediction tasks remains open.
+
+\textbf{A test for the next empirical claim.} On a new frozen representation and a genuine target, select eligible pairs using only training features. Tune the independent reference with the same label budget, account for that choice, and report both the frequency of a certified change and its paired clean-risk gain. Compare the projection-quantile rule with the union-bound rule to separate the cost of multiplicity from insufficient signal. Report outcomes when the procedure abstains. For a learned representation, a clean initial experiment trains the encoder on separate data. Applying the present pivots after learning the encoder from the readout labels would require another argument.
+
+\begin{thebibliography}{9}\small
+\bibitem{pal} A. Pal, C. Lane, R. Vidal and B. D. Haeffele. \href{https://arxiv.org/abs/1910.14186}{On the regularization properties of structured dropout}. CVPR, 2020.
+\bibitem{scheffe} H. Scheff\'e. \href{https://doi.org/10.1093/biomet/40.1-2.87}{A method for judging all contrasts in the analysis of variance}. Biometrika, 1953.
+\bibitem{berk} R. Berk, L. Brown, A. Buja, K. Zhang and L. Zhao. \href{https://arxiv.org/abs/1306.1059}{Valid post-selection inference}. Annals of Statistics, 2013.
+\bibitem{andrews} I. Andrews and J. Chen. \href{https://arxiv.org/abs/2502.17830}{Certified decisions}. arXiv:2502.17830.
+\bibitem{bellec} P. C. Bellec. \href{https://arxiv.org/abs/1410.0346}{Optimal bounds for aggregation of affine estimators}. Annals of Statistics, 2018.
+\bibitem{tropp} J. A. Tropp. \href{https://arxiv.org/abs/1004.4389}{User-friendly tail bounds for sums of random matrices}. Foundations of Computational Mathematics, 2012.
+\end{thebibliography}
+\end{document}

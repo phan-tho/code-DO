@@ -1,0 +1,24 @@
+{
+  "n": 40,
+  "rho": 0.8,
+  "keep_fixed": 0.5,
+  "noise_variance": 8.0,
+  "signal_variance": 1.0,
+  "signal_axis": "Fraction of clean signal variance in difference direction. Positive coefficients in both eigenmodes.",
+  "population": "Uniform on four mean-zero sign points, fixed design with equal replication, test noiseless, average over training-label noise",
+  "mc_seed": 859237,
+  "mc_fits": 40000,
+  "paired_across": "u and masks; intervals conditional on fixed design",
+  "exact_endpoint_crossing": 0.21999999999999997,
+  "opposed_iid_crossing": 0.17914396887159564,
+  "iid_shared_crossing": 0.23679999999999982,
+  "unrestricted_fixed_q_sign_switch": 0.24424093037381767,
+  "switch_optimal_h": [
+    -0.44857674718761215,
+    0.9697717709098423
+  ],
+  "mc_interpolated_endpoint_crossing": 0.21970911318400743,
+  "max_absolute_mc_error_fixed_risks": 0.002624020134102345,
+  "max_std_errors_paired_endpoint": 0.2779268956556496,
+  "scope": "Oracle reference policies know signal strengths and population Gram. Heterogeneous independent q1,q2 include zero as a limiting coordinate deletion. A scalar ridge and common-rate independent dropout coincide here."
+}

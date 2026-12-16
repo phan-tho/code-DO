@@ -1,0 +1,66 @@
+{
+  "replicates": 60000,
+  "seed": 90674,
+  "noise_variance": 8.0,
+  "rho": 0.8,
+  "signal_variance": 1.0,
+  "scope": "Two endpoint masks at q=0.5. Sign recovery uses n labeled examples, known signal norm, noise and design, and a nonnegative teacher in the specified sum/difference basis. Predictive-risk evaluation uses a second, independent n-example refit. Simulated curves share noise across u.",
+  "max_probability_error": 0.0035551137921044917,
+  "max_risk_error": 0.003208929890982315,
+  "near_switch": [
+    {
+      "n": 20,
+      "half_separation_degrees": 5,
+      "optimal_accuracy": 0.554802863742079,
+      "empirical_accuracy": 0.5543666666666667
+    },
+    {
+      "n": 20,
+      "half_separation_degrees": 10,
+      "optimal_accuracy": 0.6081735704198625,
+      "empirical_accuracy": 0.6073916666666667
+    },
+    {
+      "n": 20,
+      "half_separation_degrees": 20,
+      "optimal_accuracy": 0.705670843330992,
+      "empirical_accuracy": 0.7053166666666666
+    },
+    {
+      "n": 40,
+      "half_separation_degrees": 5,
+      "optimal_accuracy": 0.5772589675319538,
+      "empirical_accuracy": 0.5779916666666667
+    },
+    {
+      "n": 40,
+      "half_separation_degrees": 10,
+      "optimal_accuracy": 0.6510989595516894,
+      "empirical_accuracy": 0.6510583333333333
+    },
+    {
+      "n": 40,
+      "half_separation_degrees": 20,
+      "optimal_accuracy": 0.777798806851133,
+      "empirical_accuracy": 0.7792583333333333
+    },
+    {
+      "n": 160,
+      "half_separation_degrees": 5,
+      "optimal_accuracy": 0.6516475472033191,
+      "empirical_accuracy": 0.650925
+    },
+    {
+      "n": 160,
+      "half_separation_degrees": 10,
+      "optimal_accuracy": 0.7812961836921719,
+      "empirical_accuracy": 0.7808583333333334
+    },
+    {
+      "n": 160,
+      "half_separation_degrees": 20,
+      "optimal_accuracy": 0.9369372334444882,
+      "empirical_accuracy": 0.93605
+    }
+  ]
+}

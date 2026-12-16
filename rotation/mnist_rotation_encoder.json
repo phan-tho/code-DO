@@ -1,0 +1,31 @@
+{
+  "seed": 84617,
+  "epochs": 16,
+  "architecture": "784-96-ReLU-32-ReLU-10",
+  "optimizer": "Adam",
+  "learning_rate": 0.0015,
+  "batch": 256,
+  "training_loss": [
+    0.716001450245721,
+    0.27781884254387446,
+    0.21345429057053159,
+    0.17748165483134135,
+    0.14557334711551667,
+    0.12377106521981103,
+    0.10668848668336868,
+    0.09545035148007529,
+    0.08293404189177922,
+    0.0742776589342526,
+    0.06512333070550647,
+    0.05586555237429482,
+    0.05080828197939055,
+    0.04498823216131755,
+    0.03941028609871864,
+    0.033687851056882316
+  ],
+  "input_hashes": [
+    "ba891046e6505d7aadcbbe25680a0738ad16aec93bde7f9b65e87a2fc25776db",
+    "65a50cbbf4e906d70832878ad85ccda5333a97f0f4c3dd2ef09a8a9eef7101c5"
+  ],
+  "split": "Same stratified pretraining/calibration/validation/head pool as original pilot. New initialization and order."
+}

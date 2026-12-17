@@ -1,0 +1,13 @@
+{
+  "title": "CIFAR100 three triangle dropout",
+  "id": "baphan/cifar100-three-triangle-dropout",
+  "code_file": "experiment.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": ["fedesoriano/cifar100", "pytorch/resnet18"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

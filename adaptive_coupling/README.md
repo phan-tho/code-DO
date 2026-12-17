@@ -2,6 +2,8 @@
 
 The [protocol](protocol.md) specifies the frozen features, methods, sampling, and success criteria. The [private Kaggle script](https://www.kaggle.com/code/baphan/cifar100-paired-mask-decisions) completed on a Tesla T4 with [CIFAR-100](https://www.kaggle.com/datasets/fedesoriano/cifar100) and the [PyTorch ResNet-18 checkpoint](https://www.kaggle.com/datasets/pytorch/resnet18) mounted offline. Run the script with its accompanying metadata on Kaggle under your own account ID. The old tar checkpoint is pinned by SHA-256. The code fits the linear heads using exact expected dropout losses. A rank-eight inverse update evaluates all 81 coupling patterns. An explicit test prediction checks the accelerated loss computation. Lower error is better.
 
+See also the [follow-up three-triangle evaluation](geometry_results.md) with separate adaptive rates, nested controls, pooled calibration and hindsight comparisons.
+
 ## Predicting the preferred masks
 
 At keep probability .75, the mean held-out ordering of shared and opposed masks varied by category for each of the four selected pairs. With 2,000 labels sharing had lower mean error for 44, 40, 45 and 37 of the 100 outputs. These are descriptive counts over a fixed test set. A single draw presents a harder prediction problem.

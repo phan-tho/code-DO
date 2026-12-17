@@ -1,0 +1,13 @@
+{
+  "title": "CIFAR100 paired mask decisions",
+  "id": "baphan/cifar100-paired-mask-decisions",
+  "code_file": "pilot.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": ["fedesoriano/cifar100", "pytorch/resnet18"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
